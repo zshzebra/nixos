@@ -1,7 +1,5 @@
 {
   self,
-  inputs,
-  mt7927,
   ...
 }:
 {
@@ -9,7 +7,6 @@
   flake.nixosModules.workstationConfiguration =
     {
       pkgs,
-      lib,
       config,
       ...
     }:
@@ -29,14 +26,7 @@
 
       # Support for fan reading/control
       boot.extraModulePackages = with config.boot.kernelPackages; [
-        (nct6687d.overrideAttrs (old: {
-          src = pkgs.fetchFromGitHub {
-            owner = "Fred78290";
-            repo = "nct6687d";
-            rev = "5f12dd1b0b3c8f79f31d309749862d986ff9efa7";
-            sha256 = "sha256-tg/k3x5gwGzSTUkS8sDfCE4yx+GgAg0s8PeaiWFnVIc=";
-          };
-        }))
+        nct6687d
       ];
       systemd.services.nct6687-load = {
         wantedBy = [ "multi-user.target" ];
