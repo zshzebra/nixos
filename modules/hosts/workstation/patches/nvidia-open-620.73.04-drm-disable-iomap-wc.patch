@@ -1,30 +1,31 @@
 --- a/kernel-open/nvidia-drm/nvidia-drm-gem-nvkms-memory.c
 +++ b/kernel-open/nvidia-drm/nvidia-drm-gem-nvkms-memory.c
-@@ -210,9 +210,15 @@
-         goto done;
-     }
+@@ -214,9 +214,15 @@
+             __phys_to_pfn((phys_addr_t) nv_nvkms_memory->pPhysicalAddress)))
+ #endif
+     {
+-        nv_nvkms_memory->pWriteCombinedIORemapAddress = ioremap_wc(
+-                (uintptr_t)nv_nvkms_memory->pPhysicalAddress,
+-                nv_nvkms_memory->base.base.size);
++        if (nv_drm_disable_iomap_wc_module_param) {
++            nv_nvkms_memory->pWriteCombinedIORemapAddress = ioremap(
++                    (uintptr_t)nv_nvkms_memory->pPhysicalAddress,
++                    nv_nvkms_memory->base.base.size);
++        } else {
++            nv_nvkms_memory->pWriteCombinedIORemapAddress = ioremap_wc(
++                    (uintptr_t)nv_nvkms_memory->pPhysicalAddress,
++                    nv_nvkms_memory->base.base.size);
++        }
  
--    nv_nvkms_memory->pWriteCombinedIORemapAddress = ioremap_wc(
--            (uintptr_t)nv_nvkms_memory->pPhysicalAddress,
--            nv_nvkms_memory->base.base.size);
-+    if (nv_drm_disable_iomap_wc_module_param) {
-+        nv_nvkms_memory->pWriteCombinedIORemapAddress = ioremap(
-+                (uintptr_t)nv_nvkms_memory->pPhysicalAddress,
-+                nv_nvkms_memory->base.base.size);
-+    } else {
-+        nv_nvkms_memory->pWriteCombinedIORemapAddress = ioremap_wc(
-+                (uintptr_t)nv_nvkms_memory->pPhysicalAddress,
-+                nv_nvkms_memory->base.base.size);
-+    }
- 
-     if (!nv_nvkms_memory->pWriteCombinedIORemapAddress) {
-         NV_DRM_DEV_LOG_INFO(
+         if (!nv_nvkms_memory->pWriteCombinedIORemapAddress) {
+             NV_DRM_DEV_LOG_INFO(
 --- a/kernel-open/nvidia-drm/nvidia-drm-linux.c
 +++ b/kernel-open/nvidia-drm/nvidia-drm-linux.c
-@@ -41,6 +41,17 @@
- module_param_named(fbdev, nv_drm_fbdev_module_param, bool, 0400);
- #endif
- 
+@@ -51,6 +51,17 @@
+     color_pipeline,
+     "Enable DRM color pipeline support (1 = enable (default), 0 = disable)");
+ module_param_named(color_pipeline, nv_drm_color_pipeline_module_param, bool, 0444);
++
 +/*
 + * Map video memory uncached instead of write-combined in the kernel. Pair with
 + * NVreg_RegistryDwords=RmForceDisableIomapWC=1: a write-combined ioremap of
@@ -35,16 +36,15 @@
 +    disable_iomap_wc,
 +    "Map video memory uncached instead of write-combined (1 = uncached, 0 = write-combined (default))");
 +module_param_named(disable_iomap_wc, nv_drm_disable_iomap_wc_module_param, bool, 0400);
-+
- #endif /* NV_DRM_AVAILABLE */
+ #endif
  
- /*************************************************************************
+ #endif /* NV_DRM_AVAILABLE */
 --- a/kernel-open/nvidia-drm/nvidia-drm-os-interface.c
 +++ b/kernel-open/nvidia-drm/nvidia-drm-os-interface.c
-@@ -40,6 +40,7 @@
- 
- bool nv_drm_modeset_module_param = true;
+@@ -46,6 +46,7 @@
  bool nv_drm_fbdev_module_param = true;
+ bool nv_drm_vblank_module_param = false;
+ bool nv_drm_color_pipeline_module_param = true;
 +bool nv_drm_disable_iomap_wc_module_param = false;
  
  void *nv_drm_calloc(size_t nmemb, size_t size)
