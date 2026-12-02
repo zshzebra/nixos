@@ -21,20 +21,7 @@
         enable = true;
         motherboard = "amd";
         package = pkgs.openrgb.overrideAttrs (old: {
-          version = "1.0rc2-unstable-2026-05-18";
-
-          src = pkgs.fetchFromGitLab {
-            owner = "CalcProgrammer1";
-            repo = "OpenRGB";
-            rev = "2eb569912b221f46faabfb07b9669d0e81e9af1a";
-            hash = "sha256-0Opz0qzNOsRS9E/VXeaks3Oz3ba22R08/tpUxMH5tG4=";
-          };
-
-          patches =
-            (builtins.filter (p: !(builtins.match ".*Install-systemd-service.*" (toString p) != null)) (
-              old.patches or [ ]
-            ))
-            ++ [ ./openrgb-x870e-tomahawk-max.patch ];
+          patches = (old.patches or [ ]) ++ [ ./openrgb-x870e-tomahawk-max.patch ];
         });
       };
 

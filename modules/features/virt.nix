@@ -21,9 +21,6 @@
             "/dev/dri/by-path/pci-0000:01:00.0-render"
           ]
         '';
-        qemu.package = pkgs.qemu.overrideAttrs (old: {
-          configureFlags = (old.configureFlags or [ ]) ++ [ "--enable-gtk-clipboard" ];
-        });
       };
       virtualisation.spiceUSBRedirection.enable = true;
       programs.virt-manager.enable = true;
