@@ -8,7 +8,7 @@
       self.nixosModules.desktop
       self.nixosModules.plasma
       self.nixosModules.pop
-      self.nixosModules.firefox
+      self.nixosModules.librewolf
       self.nixosModules.flatpak
       self.nixosModules.flatpakWorkaround
       self.nixosModules.workstationConfiguration
