@@ -56,6 +56,7 @@
 
         git = {
           enable = true;
+          lfs.enable = true;
           settings = {
             user.name = "zshzebra";
             user.email = "ryder@retzlaff.family";
