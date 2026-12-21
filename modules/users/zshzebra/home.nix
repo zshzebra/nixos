@@ -26,7 +26,6 @@
             (withNvidiaOffload blender)
             inputs.temporary-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
             devenv
-            gh
 
             adwaita-fonts
             nerd-fonts.jetbrains-mono
@@ -96,6 +95,11 @@
 
         difftastic = {
           enable = true;
+        };
+
+        gh = {
+          enable = true;
+          gitCredentialHelper.enable = true;
         };
 
         helix = {
